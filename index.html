@@ -5,9 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Zombie-Runner</title>
-    <!-- GOOGLE FONTS -->
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="./assets/player-idle/tile000.png">
     <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -17,9 +15,13 @@
         <p>Use the a, s, w, d to move your player around the board.</p>
     </div>
     
-    <canvas width="700px" height="500px">
-        Gameboard
-    </canvas>
+    <div id="gameBoard">
+        <canvas width="700" height="500">Gameboard</canvas>
+        <div id="gameStart" class="game-message">Press Start</div>
+        <div id="winGame" class="game-message" hidden>You Win!</div>
+        <div id="loseGame" class="game-message" hidden>Game Over</div>
+        <div id="nextLevelMsg" class="game-message" aria-hidden="true">Level <span id="nextLevel">1</span></div>
+    </div>
 
     <div id="controler">
         <p>Level: <span id="levelSpan">1/10</span></p>
@@ -34,7 +36,6 @@
             <li>Assets taken from:</li>
             <li><a href="https://fartfish.itch.io/zombie-game-asset-pack" target="_blank">fartfish</a></li>
             <li><a href="https://seliel-the-shaper.itch.io/treasure-chests" target="_blank">seliel-the-shaper</a></li>
-            <li>ColourBox</li>
         </ul>
     </footer>
 
@@ -62,18 +63,6 @@
         <img src="./assets/treasure-chests/tile005.png" alt="" class="chest-open">
     </div>
     
-    <div id="gameStart">
-        <img src="https://cdn6.f-cdn.com/files/download/90050184/game-langu.jpg" alt="">
-    </div>
-    <div id="winGame">
-        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRJqXZdxa2-MKF4Q7ZHtNmMlLXFiybXiVrI3yS6VPVeknBJJ62erpasQdVHexqrkxT0A9E&usqp=CAU" alt="">
-    </div>
-    <div id="loseGame">
-        <img src="https://cdn.gamer-network.net/2020/articles/2020-05-29-11-37/five-of-the-best-game-over-screens-1590748640300.jpg/EG11/thumbnail/1920x1076/format/jpg/quality/80" alt="">
-    </div>
-    <div id="nextLevelMsg">Level<span id="nextLevel">1</span></div>
-
 <script type="module" src="./JS/app.js"></script>
-<script type="module" src="./JS/classes.js"></script>
 </body>
 </html>

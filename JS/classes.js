@@ -45,6 +45,10 @@ class Rectangle {
     }    
 
     drawImage() {
+        if (!this.staticCharacter?.naturalWidth) {
+            this.render()
+            return
+        }
         context.drawImage(this.staticCharacter, 7, 2, 18, 28, this.x, this.y, this.w, this.h)
     }
 

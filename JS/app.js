@@ -16,18 +16,13 @@ const levelSpan = document.querySelector('#levelSpan')
 
 // GLOBAL VARIABLES
 let currentLevel = 1
+let gameLoop
 const numValuables = LEVELS[`level${currentLevel}`].valuables.length
 const valuablesCollected = survivor.itemsCollected
 const totalLevels = Object.entries(LEVELS).length
 
 
 // CANVAS SETUP
-const canvasWidth = getComputedStyle(canvas).width
-const canvasHeight = getComputedStyle(canvas).height
-
-canvas.setAttribute('width', canvasWidth)
-canvas.setAttribute('height', canvasHeight)
-
 const context = canvas.getContext('2d')
 
 // ================================
@@ -88,8 +83,8 @@ function zombieChase(zombie) {
 function gameStatus() {
     if(survivor.alive && valuablesCollected === numValuables && currentLevel === totalLevels) {
         console.log('YOU WIN!')
-        winMsg.style.opacity = '1'
-        clearInterval(GAME_LOOP)
+        winMsg.hidden = false
+        clearInterval(gameLoop)
     } else if(survivor.alive && valuablesCollected === numValuables) { // next level
         survivor.itemsCollected = 0
         survivor.x = 50
@@ -101,8 +96,8 @@ function gameStatus() {
         levelDisplay()
     } else if(!survivor.alive) {
         console.log('GAME OVER!')
-        loseMsg.style.opacity = '1'
-        clearInterval(GAME_LOOP)
+        loseMsg.hidden = false
+        clearInterval(gameLoop)
     }
 }
 
@@ -115,7 +110,7 @@ function levelDisplay() {
 }
 
 // GAME LOOP
-const GAME_LOOP = setInterval(() => {
+function updateGame() {
     // clear board
     context.clearRect(0, 0, canvas.width, canvas.height)
 
@@ -152,26 +147,23 @@ const GAME_LOOP = setInterval(() => {
     spotLight.radialGradient(survivor.x, survivor.y)
 
     gameStatus()
-}, 50)
+}
 
 // EVENT LISTENERS
 // get keyboard inputs from user
-document.addEventListener('keydown', playerMovement)
-startBtn.addEventListener('click', (e) => {
-    gameStart.style.opacity = '0'
+startBtn.addEventListener('click', () => {
     startFresh()
+    startBtn.disabled = true
+    gameStart.hidden = true
     levelDisplay()
+    document.addEventListener('keydown', playerMovement)
+    gameLoop = setInterval(updateGame, 50)
 })
 resetBtn.addEventListener('click', () => {
-    window.location.reload(); // easy fix for now
-    return false // ^^that needs this
-    gameStart.style.opacity = '1'
-    startFresh()
+    window.location.reload()
 })
 
 function startFresh() {
-    winMsg.style.opacity = '0'
-    loseMsg.style.opacity = '0'
     levelSpan.innerHTML = `1/${totalLevels}`
     currentLevel = 1
     LEVELS.level1.buildLevel()
