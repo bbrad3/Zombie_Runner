@@ -1,8 +1,13 @@
 body {
-    background: #211416 radial-gradient(ellipse at top, #54282c, #211416) fixed;
+    background-color: #211416;
+    background-image: url('https://d2gg9evh47fn9z.cloudfront.net/800px_COLOURBOX41510543.jpg'),
+        radial-gradient(ellipse at top, #54282c, #211416);
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-size: cover;
     text-align: center;
     color: whitesmoke;
-    font-family: system-ui, sans-serif;
+    font-family: 'Permanent Marker', system-ui, sans-serif;
     text-shadow: 2px 2px 1px black, 2px 2px 5px rgb(26, 254, 254);
 }
 
@@ -105,6 +110,44 @@ a {
 
 .game-message[hidden] {
     display: none;
+}
+
+#gameStart,
+#loseGame,
+#winGame {
+    box-sizing: border-box;
+    padding: 0.75em;
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(1rem, 5vw, 3.4rem);
+    line-height: 1.45;
+    background-image: repeating-linear-gradient(
+        transparent 0 3px,
+        rgba(0, 0, 0, 0.24) 3px 5px
+    );
+}
+
+#gameStart {
+    color: #45fff0;
+    text-shadow: 2px 2px #16b73d, -2px -2px #2259ff, 0 0 0.35em #32ffff;
+}
+
+#gameStart::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('https://cdn6.f-cdn.com/files/download/90050184/game-langu.jpg') center / contain no-repeat;
+}
+
+#loseGame {
+    color: #ff4848;
+    background-color: #190404;
+    text-shadow: 2px 3px #690d0d, 0 0 0.4em #c51c1c;
+}
+
+#winGame {
+    color: #ffe56a;
+    background-color: #181103;
+    text-shadow: 2px 3px #805418, 0 0 0.4em #d99e30;
 }
 
 #nextLevelMsg {
