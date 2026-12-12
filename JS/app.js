@@ -1,6 +1,6 @@
 console.log('hello from app.js')
 
-import {Rectangle, Zombie, Valuable, Level, survivor, spotLight, playerIdles, zombieIdles, chonkerIdles, chestsClosed, LEVELS} from './classes.js'
+import {Zombie, Valuable, survivor, spotLight, playerIdles, zombieIdles, chonkerIdles, chestsClosed, createLevels} from './classes.js'
 
 // DOM selectors
 const canvas = document.querySelector('canvas')
@@ -16,10 +16,10 @@ const levelSpan = document.querySelector('#levelSpan')
 
 // GLOBAL VARIABLES
 let currentLevel = 1
+let levels = createLevels()
 let gameLoop
-const numValuables = LEVELS[`level${currentLevel}`].valuables.length
-const valuablesCollected = survivor.itemsCollected
-const totalLevels = Object.entries(LEVELS).length
+let levelMessageTimeout
+const totalLevels = Object.keys(levels).length
 
 
 // CANVAS SETUP
@@ -44,7 +44,6 @@ function checkCollision(body) {
     if(collisionStats[0]){
         if(collisionStats[1] === 'zombie') {
             survivor.alive = false
-            survivor.color = '#00000000'
             return true
         } else if(collisionStats[1] === 'valuable'){
             // collisionStats[2].color = '#00000000'
@@ -57,7 +56,7 @@ function checkCollision(body) {
         if(ghostCircleStats[0]) {
             if(ghostCircleStats[1] === 'zombie') {
                 // console.log('zombie chase!')
-                setInterval(zombieChase(ghostCircleStats[2]), 1000)
+                zombieChase(ghostCircleStats[2])
             }
             // console.log('ghostCircle COLLIDED!', ghostCircleStats[1])
         }
@@ -81,23 +80,25 @@ function zombieChase(zombie) {
 }
 
 function gameStatus() {
+    const numValuables = levels[`level${currentLevel}`].numValuables
+    const valuablesCollected = survivor.itemsCollected
     if(survivor.alive && valuablesCollected === numValuables && currentLevel === totalLevels) {
         console.log('YOU WIN!')
         winMsg.hidden = false
-        clearInterval(gameLoop)
+        stopGame()
     } else if(survivor.alive && valuablesCollected === numValuables) { // next level
         survivor.itemsCollected = 0
         survivor.x = 50
         survivor.y = 50
         currentLevel++
-        LEVELS[`level${currentLevel}`].buildLevel()
+        levels[`level${currentLevel}`].buildLevel()
         
         levelSpan.innerHTML = `${currentLevel}/${totalLevels}`
         levelDisplay()
     } else if(!survivor.alive) {
         console.log('GAME OVER!')
         loseMsg.hidden = false
-        clearInterval(gameLoop)
+        stopGame()
     }
 }
 
@@ -105,7 +106,8 @@ function levelDisplay() {
     nextLevel.innerHTML = currentLevel
 
     nextLevelMsg.style.opacity = '1'
-    setTimeout(() => {nextLevelMsg.style.opacity = '0'}, 1000)
+    clearTimeout(levelMessageTimeout)
+    levelMessageTimeout = setTimeout(() => {nextLevelMsg.style.opacity = '0'}, 1000)
     
 }
 
@@ -115,7 +117,7 @@ function updateGame() {
     context.clearRect(0, 0, canvas.width, canvas.height)
 
     // check collision and determine render for zombies and valuables
-    LEVELS[`level${currentLevel}`].zombies.forEach(zombie => {
+    levels[`level${currentLevel}`].zombies.forEach(zombie => {
         if(zombie.type === 'zombie') {
             zombie.drawImage(zombieIdles[0])
         } else if(zombie.type === 'chonker') {
@@ -127,7 +129,7 @@ function updateGame() {
         }
     })
     
-    LEVELS[`level${currentLevel}`].valuables.forEach(valuable => {
+    levels[`level${currentLevel}`].valuables.forEach(valuable => {
         if(checkCollision(valuable) && !valuable.beenCollidedWith) {
             survivor.itemsCollected++
             valuable.beenCollidedWith = true
@@ -160,13 +162,30 @@ startBtn.addEventListener('click', () => {
     gameLoop = setInterval(updateGame, 50)
 })
 resetBtn.addEventListener('click', () => {
-    window.location.reload()
+    stopGame()
+    clearTimeout(levelMessageTimeout)
+    nextLevelMsg.style.opacity = '0'
+    winMsg.hidden = true
+    loseMsg.hidden = true
+    gameStart.hidden = false
+    startBtn.disabled = false
+    currentLevel = 1
+    levelSpan.textContent = `1/${totalLevels}`
+    context.clearRect(0, 0, canvas.width, canvas.height)
 })
 
+function stopGame() {
+    clearInterval(gameLoop)
+    document.removeEventListener('keydown', playerMovement)
+}
+
 function startFresh() {
-    levelSpan.innerHTML = `1/${totalLevels}`
+    levels = createLevels()
+    survivor.alive = true
+    survivor.itemsCollected = 0
+    levelSpan.textContent = `1/${totalLevels}`
     currentLevel = 1
-    LEVELS.level1.buildLevel()
+    levels.level1.buildLevel()
 }
 
 export {context, canvas}
