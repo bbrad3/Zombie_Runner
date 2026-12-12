@@ -1,37 +1,32 @@
-# Zombie_Runner
-> A game where the hero is tasked to find the treasure and avoid the zombies!
-___
+# Zombie Runner
+
+[Play Zombie Runner on Vercel](https://zombie-runner-eight.vercel.app/)
+
 ## Overview
-The user of the game plays as a survivor in a post-apocoliptic, zombie infested, landscape. The survivor is tasked with venturing into the world to find valuable items in order to stay alive.
+You play as a survivor searching for hidden treasure in a zombie-infested landscape. Use your flashlight to find every chest and avoid the zombies.
 
-I am building this game to learn more about and practice: HTML canvas, OOP, game developement, and a challenge.
+I built this game to learn HTML Canvas, object-oriented programming, and game development. In 2026 I dusted it off for my portfolio, gave it a new home on Vercel, brought back the original arcade look, and made movement smoother. The board now scales to fit the window while leaving room for the instructions, level counter, and controls.
 
-- If you want to add some levels for me clone the master branch and submit a pull request with a new level in classes.js!
+- To contribute a level, clone the repository and open a pull request with a new level in `JS/classes.js`.
 
 ## Game Rules
- 1. The gameboard contains:
-    - The survivor
-    - Zombies!
-    - A hidden valuable
-    - Stretch: Obstacles, Power-Ups
-2. The User uses the **arrow-keys** to move the survivor around the board
-3. The survivor has a **limited view** of the gameboard through using a **flashlight**
-4. The task of the survivor is to **find the hidden valuable**
-5. If the survivor finds a zombie, the **zombie will chase the survivor** for the remainder of the level. Otherwise the **zombies will not chase the survivor**
-6. If the **zombie catches the survivor**, the **survivor dies** and the User loses the game
-7. If the **survivor finds the hidden valuable**, the **User wins the level**
+
+1. Select **Start** and hold **WASD** or the **arrow keys** to move. Hold two directions to move diagonally.
+2. Your **flashlight** reveals only the area around you. Zombies give chase when you get close.
+3. **Find every treasure chest** to clear the level. Clear all ten levels to win.
+4. If a zombie catches you, the run ends and **Game Over** appears. Select **Reset** to return to the start screen.
 
 ## Wireframes
-> At the beggining of the game, the user will only be able to see the survivor (*green square*) and a short radius around them (*gray circle*). The gameboard will contain multiple zombies (*red squares*), and a hidden valuable (*star*) for the survivor to find.
+> At the beginning of the game, you can see the survivor (*green square*) and the area lit by the flashlight (*gray circle*). The board contains zombies (*red squares*) and a hidden treasure (*star*).
 ![Wireframe-1](./assets/wireframe-1.png)
 
-> As the survivor moves around the gameboard they may encounter some zombies. If a zombie is within the survivors flashlight, the zombie will begin chasing the survivor.
+> A nearby zombie starts chasing the survivor as they explore the board.
 ![Wireframe-2](./assets/wireframe-2.png)
 
-> As the survivor searches the gameboard for the valuable item, the survivor may find more zombies which will join the persuit. If the survivor can get the valuable item before the zombie gets them, the survivor wins the level!
+> More zombies may join the pursuit as the survivor searches for treasure. Collect every chest to clear the level.
 ![Wireframe-3](./assets/wireframe-3.png)
 
-> If a zombie catches the survivor, the survivor is killed
+> If a zombie catches the survivor, the run ends and the Game Over screen appears.
 ![Wireframe-4](./assets/wireframe-4.png)
 
 ## User Stories
@@ -39,16 +34,16 @@ I am building this game to learn more about and practice: HTML canvas, OOP, game
 
 - When I start the game, my player appears and the player flashlight shows a radius around the player. I can then start moving around the game.
 
-- As I move the player around the board, zombies come into my view. The zombies aren't moving. If I collide with a zombie, I die, a 'GAME OVER' message appears and I can't move my player.
+- If a zombie catches me, the run ends, movement stops, and I see the Game Over screen.
 
-- As I move the player around the board, I can find valuables. If I collide with a valuable, the game ends, I see a 'YOU WIN' message.
+- When I find every chest on a level, I advance to the next level. When I clear the final level, I see the You Win screen.
 
 ## MVP Checklist
 - [x] Create a static gameboard using HTML, CSS, Canvas
 - [x] Create a class for squares representing the player, zombies, and valuables
     - [x] (x, y, w, h, color) render method
     - [x] Create the survivor
-- [x] Add an eventListeners to keyboard arrows and impliment logic to get the player moving around the screen
+- [x] Support held WASD and arrow-key input for smooth movement
 - [x] Impliment a game loop (fps)
     - [x] The loop clears the screen and re-renders the objects on the screen
     - [x] Display survivor position(x, y) in console
@@ -77,14 +72,13 @@ I am building this game to learn more about and practice: HTML canvas, OOP, game
 - [x] Add some sweet character icons in place of the lame squares
 - [x] Create multiple levels with an object of levels
     - [x] numZombies, zombieLocations, numValuables, valuableLocations
-- [] Background music
-- [] Obstacles
-- [] Impliment diagonal movement
+- [ ] Background music
+- [ ] Obstacles
+- [x] Diagonal movement
 
 ## Known Bugs
-- [] Randomized zombie locations can be too close to each other
-- [] Hit detection can be triggered before visual cue
-- [x] Reset Button not working!
+- Randomized zombie locations can be too close to each other.
+- Hit detection can trigger before the visual cue.
 
 ## Mentions
 ### Character Assets

@@ -18,8 +18,11 @@ const levelSpan = document.querySelector('#levelSpan')
 let currentLevel = 1
 let levels = createLevels()
 let gameLoop
+let lastFrameTime
 let levelMessageTimeout
 const totalLevels = Object.keys(levels).length
+const movementKeys = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowleft', 'arrowdown', 'arrowright'])
+const heldKeys = new Set()
 
 
 // CANVAS SETUP
@@ -27,19 +30,38 @@ const context = canvas.getContext('2d')
 
 // ================================
 // player movement
-function playerMovement(e) {
-    if(e.key === 'w') {
-        survivor.y -= survivor.speed
-    } else if(e.key === 's') {
-        survivor.y += survivor.speed
-    } else if(e.key === 'd') {
-        survivor.x += survivor.speed
-    } else if(e.key === 'a') {
-        survivor.x -= survivor.speed
-    }
+function holdMovementKey(event) {
+    const key = event.key.toLowerCase()
+    if (!movementKeys.has(key) || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return
+
+    event.preventDefault()
+    heldKeys.add(key)
 }
 
-function checkCollision(body) {
+function releaseMovementKey(event) {
+    heldKeys.delete(event.key.toLowerCase())
+}
+
+function clearMovementKeys() {
+    heldKeys.clear()
+}
+
+function moveSurvivor(seconds) {
+    const left = heldKeys.has('a') || heldKeys.has('arrowleft')
+    const right = heldKeys.has('d') || heldKeys.has('arrowright')
+    const up = heldKeys.has('w') || heldKeys.has('arrowup')
+    const down = heldKeys.has('s') || heldKeys.has('arrowdown')
+    const horizontal = Number(right) - Number(left)
+    const vertical = Number(down) - Number(up)
+    const magnitude = Math.hypot(horizontal, vertical)
+    if (!magnitude) return
+
+    const distance = survivor.speed * 20 * seconds / magnitude
+    survivor.x = Math.max(0, Math.min(canvas.width - survivor.w, survivor.x + horizontal * distance))
+    survivor.y = Math.max(0, Math.min(canvas.height - survivor.h, survivor.y + vertical * distance))
+}
+
+function checkCollision(body, seconds) {
     const collisionStats = survivor.hasCollided(body)
     if(collisionStats[0]){
         if(collisionStats[1] === 'zombie') {
@@ -56,27 +78,20 @@ function checkCollision(body) {
         if(ghostCircleStats[0]) {
             if(ghostCircleStats[1] === 'zombie') {
                 // console.log('zombie chase!')
-                zombieChase(ghostCircleStats[2])
+                zombieChase(ghostCircleStats[2], seconds)
             }
             // console.log('ghostCircle COLLIDED!', ghostCircleStats[1])
         }
     }
 }
 
-function zombieChase(zombie) {
-        // console.log('chasing by:', zombie)
-        const dx = survivor.x - zombie.x
-        const dy = survivor.y - zombie.y
-        if(dx < 0) { // survivor to left
-            zombie.x -= zombie.speed / 2
-        } else if(dx > 0) { // survivor to right
-            zombie.x += zombie.speed / 2
-        }
-        if(dy < 0) { // survivor to up
-            zombie.y -= zombie.speed / 2
-        } else if(dy > 0) { // survivor to down
-            zombie.y += zombie.speed / 2
-        }
+function zombieChase(zombie, seconds) {
+    const dx = survivor.x - zombie.x
+    const dy = survivor.y - zombie.y
+    // Preserve the chase speed from the original 50 ms game loop.
+    const distance = zombie.speed * 10 * seconds
+    zombie.x += Math.sign(dx) * Math.min(Math.abs(dx), distance)
+    zombie.y += Math.sign(dy) * Math.min(Math.abs(dy), distance)
 }
 
 function gameStatus() {
@@ -112,7 +127,16 @@ function levelDisplay() {
 }
 
 // GAME LOOP
-function updateGame() {
+function runFrame(timestamp) {
+    // Limit large steps after a background tab resumes.
+    const seconds = Math.min((timestamp - (lastFrameTime ?? timestamp)) / 1000, 0.05)
+    lastFrameTime = timestamp
+    gameLoop = requestAnimationFrame(runFrame)
+    moveSurvivor(seconds)
+    updateGame(seconds)
+}
+
+function updateGame(seconds) {
     // clear board
     context.clearRect(0, 0, canvas.width, canvas.height)
 
@@ -124,13 +148,13 @@ function updateGame() {
             zombie.drawImage(chonkerIdles[0])
         }
         // zombie.render()
-        if(checkCollision(zombie)) {
+        if(checkCollision(zombie, seconds)) {
             console.log('The zombies got you! You dead.')
         }
     })
     
     levels[`level${currentLevel}`].valuables.forEach(valuable => {
-        if(checkCollision(valuable) && !valuable.beenCollidedWith) {
+        if(checkCollision(valuable, seconds) && !valuable.beenCollidedWith) {
             survivor.itemsCollected++
             valuable.beenCollidedWith = true
             // context.clearRect(valuable.x, valuable.y, valuable.w, valuable.h)
@@ -158,8 +182,11 @@ startBtn.addEventListener('click', () => {
     startBtn.disabled = true
     gameStart.hidden = true
     levelDisplay()
-    document.addEventListener('keydown', playerMovement)
-    gameLoop = setInterval(updateGame, 50)
+    document.addEventListener('keydown', holdMovementKey)
+    document.addEventListener('keyup', releaseMovementKey)
+    document.addEventListener('visibilitychange', clearMovementKeys)
+    window.addEventListener('blur', clearMovementKeys)
+    gameLoop = requestAnimationFrame(runFrame)
 })
 resetBtn.addEventListener('click', () => {
     stopGame()
@@ -175,8 +202,13 @@ resetBtn.addEventListener('click', () => {
 })
 
 function stopGame() {
-    clearInterval(gameLoop)
-    document.removeEventListener('keydown', playerMovement)
+    cancelAnimationFrame(gameLoop)
+    lastFrameTime = undefined
+    clearMovementKeys()
+    document.removeEventListener('keydown', holdMovementKey)
+    document.removeEventListener('keyup', releaseMovementKey)
+    document.removeEventListener('visibilitychange', clearMovementKeys)
+    window.removeEventListener('blur', clearMovementKeys)
 }
 
 function startFresh() {
