@@ -1,4 +1,16 @@
 body {
+    box-sizing: border-box;
+    display: grid;
+    grid-template:
+        "info" auto
+        "board" minmax(10rem, 1fr)
+        "controls" auto
+        "credits" auto / minmax(0, 1fr);
+    gap: clamp(0.25rem, 1.25vmin, 0.85rem);
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    padding: clamp(0.4rem, 1.5vmin, 1rem);
     background-color: #211416;
     background-image: url('https://d2gg9evh47fn9z.cloudfront.net/800px_COLOURBOX41510543.jpg'),
         radial-gradient(ellipse at top, #54282c, #211416);
@@ -12,42 +24,55 @@ body {
 }
 
 p {
-    font-size: 1.1rem;
+    font-size: clamp(0.9rem, 2.6vmin, 1.1rem);
     margin: 0;
 }
 
-#gameTitle {
-    font-size: 3rem;
-    margin: 20px auto;
+.game-info {
+    grid-area: info;
 }
 
-#description {
-    max-width: 700px;
-    margin: 10px auto;
+#gameTitle {
+    font-size: clamp(1.7rem, 5.5vmin, 3rem);
+    line-height: 1.15;
+    margin: 0 0 0.25rem;
+}
+
+kbd {
+    font: inherit;
+}
+
+.board-space {
+    grid-area: board;
+    display: grid;
+    place-items: center;
+    container-type: size;
 }
 
 #gameBoard {
     position: relative;
-    max-width: 704px;
-    margin: 0 auto;
+    container-type: inline-size;
+    width: min(100cqw, 140cqh);
+    aspect-ratio: 7 / 5;
 }
 
 canvas {
     display: block;
     box-sizing: border-box;
     width: 100%;
-    height: auto;
+    height: 100%;
     border: 2px solid black;
     background-color: rgb(139, 150, 141);
 }
 
 #controler {
-    max-width: 700px;
+    grid-area: controls;
     margin: 0 auto;
     display: flex;
-    justify-content: space-evenly;
+    justify-content: center;
     align-items: center;
     flex-wrap: wrap;
+    gap: 0.25rem clamp(0.75rem, 4vmin, 2rem);
 }
 
 #btnDiv {
@@ -57,9 +82,9 @@ canvas {
 }
 
 button {
-    width: 100px;
-    height: 35px;
-    margin: 8px 0;
+    min-width: 5.25rem;
+    min-height: 44px;
+    padding: 0.25rem 0.5rem;
     border-radius: 0.8rem;
     border-color: rgb(133, 133, 133) rgb(26, 254, 254) rgb(26, 254, 254) rgb(133, 133, 133);
     background-color: black;
@@ -70,22 +95,19 @@ button {
 }
 
 footer {
+    grid-area: credits;
     background-color: rgba(128, 128, 128, 0.4);
-    max-width: 700px;
-    margin: 50px auto;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    justify-self: center;
+    font-size: clamp(0.75rem, 2vmin, 1rem);
 }
 
 footer ul {
-    width: 100%;
     margin: 0 auto;
-    padding: 10px;
+    padding: 0.25rem 0.5rem;
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 0 0.75rem;
     list-style: none;
 }
 
@@ -103,7 +125,7 @@ a {
     align-items: center;
     justify-content: center;
     gap: 0.25em;
-    font-size: clamp(1.75rem, 8vw, 6rem);
+    font-size: clamp(1.75rem, 14cqw, 6rem);
     font-weight: 900;
     text-transform: uppercase;
 }
@@ -118,7 +140,7 @@ a {
     box-sizing: border-box;
     padding: 0.75em;
     font-family: 'Press Start 2P', monospace;
-    font-size: clamp(1rem, 5vw, 3.4rem);
+    font-size: clamp(0.75rem, 7cqw, 3.4rem);
     line-height: 1.45;
     background-image: repeating-linear-gradient(
         transparent 0 3px,
@@ -158,4 +180,14 @@ a {
 
 .imgs {
     display: none;
+}
+
+@media (orientation: landscape) and (max-height: 37rem) and (min-width: 34rem) {
+    body {
+        grid-template:
+            "board info" auto
+            "board controls" auto
+            "board credits" auto
+            "board ." minmax(0, 1fr) / minmax(0, 1fr) clamp(11rem, 27vw, 16rem);
+    }
 }
